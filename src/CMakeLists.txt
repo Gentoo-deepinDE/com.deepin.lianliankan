@@ -1,0 +1,81 @@
+#定义cmake版本
+cmake_minimum_required(VERSION 3.9.5)
+
+#设置项目名称
+set(EXE_NAME deepin-lianliankan)
+project(${EXE_NAME})
+
+# 配置版本号
+configure_file(environments.h.in environments.h @ONLY)
+
+#添加ci编译参数
+if(CMAKE_COVERAGE_ARG STREQUAL "CMAKE_COVERAGE_ARG_ON")
+  set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -g -Wall -fprofile-arcs -ftest-coverage")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g -Wall -fprofile-arcs -ftest-coverage")
+endif()
+
+# Find the library
+include(FindPkgConfig)
+find_package(PkgConfig REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR}Widgets REQUIRED)
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS Multimedia REQUIRED)
+find_package(Dtk${DTK_VERSION}Core REQUIRED)
+find_package(Dtk${DTK_VERSION}Widget REQUIRED)
+find_package(Dtk${DTK_VERSION}Gui REQUIRED)
+
+#lupdate start
+set(TS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../translations")
+set(TS_FILES
+    "${TS_DIR}/${EXE_NAME}.ts"
+)
+find_program(LUPDATE_EXECUTABLE lupdate)
+foreach(_ts_file ${TS_FILES})
+    execute_process(
+        COMMAND ${LUPDATE_EXECUTABLE} -recursive ${CMAKE_SOURCE_DIR} -ts ${_ts_file})
+endforeach()
+#lupdate end
+
+file (GLOB APP_TS_FILES translations/*.ts)
+
+#Generate the qm file
+set(APP_TRANS_SCRIPT "${CMAKE_CURRENT_SOURCE_DIR}/translate_generation.sh")
+execute_process(COMMAND bash ${APP_TRANS_SCRIPT}
+    WORKING_DIRECTORY ${TS_DIR})
+file(GLOB INSTALL_QM_FILES ../translations/*.qm)
+
+#源文件、头文件和资源文件
+include_directories(${PROJECT_SOURCE_DIR})
+file(GLOB_RECURSE c_files RELATIVE ${PROJECT_SOURCE_DIR} source/*.cpp source/*.c ../main.cpp)
+file(GLOB_RECURSE h_files RELATIVE ${PROJECT_SOURCE_DIR} source/*.h *.h)
+
+#添加资源文件
+file(GLOB_RECURSE QRC_SOURCE_FILES ./*.qrc)
+qt_add_resources(QRC_FILES ${QRC_SOURCE_FILES})
+
+#生成可执行程序
+add_executable(${EXE_NAME} ${c_files} ${h_files} ${QRC_FILES})
+
+
+target_include_directories(${EXE_NAME} PUBLIC ${OBJECT_BINARY_DIR})
+target_link_libraries(${EXE_NAME}
+    Dtk${DTK_VERSION}::Core
+    Dtk${DTK_VERSION}::Gui
+    Dtk${DTK_VERSION}::Widget
+    Qt${QT_VERSION_MAJOR}::Widgets
+    Qt${QT_VERSION_MAJOR}::Multimedia
+)
+
+# Install files
+#根据环境修改/usr 目录
+if(DEFINED ENV{PREFIX})
+   set(CMAKE_INSTALL_PREFIX $ENV{PREFIX})
+else()
+   set(CMAKE_INSTALL_PREFIX /usr)
+endif()
+
+install(FILES ${INSTALL_QM_FILES} DESTINATION share/deepin-lianliankan/translations)
+install(FILES ../translations/desktop/deepin-lianliankan.desktop DESTINATION share/applications)
+install(FILES assets/icon/com.deepin.lianliankan.svg
+            DESTINATION ${CMAKE_INSTALL_PREFIX}/share/icons/hicolor/scalable/apps/)
+install(TARGETS ${EXE_NAME} DESTINATION bin)
+install(DIRECTORY assets/deepin-lianliankan DESTINATION ${CMAKE_INSTALL_PREFIX}/share/deepin-manual/manual-assets/application/)
