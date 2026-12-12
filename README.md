@@ -1,23 +1,15 @@
-## deepin-lianliankan
-Lianliankan is an easy-to-play puzzle game with cute interface and countdown timer.
+# com.deepin.lianliankan
 
-连连看是一款规则简单容易上手、游戏速度节奏快、画面清晰可爱的益智类小游戏。
+Shared, build-ready source snapshot for the DDE 6.3 desktop.
 
-#### Core
-The GUI is based on [DTK](https://github.com/linuxdeepin/dtkwidget), Qt (Supported >= 5.12).
+This repository is **not** the upstream project page.  It exists so the same
+source tree can be consumed by both targets of this project: the Gentoo
+overlay and the Ubuntu 26.04 packaging.
 
-Build-Depends:
-debhelper (>= 11),cmake, pkg-config, qtbase5-dev, qtchooser (>= 55-gc9562a1-1~),qt5-qmake, libdtkwidget-dev, qttools5-dev-tools, libqt5svg5-dev, qttools5-dev,libgtest-dev, libgmock-dev 
+- Gentoo: https://github.com/Gentoo-deepinDE/dde-overlay
+- Ubuntu 26.04: https://github.com/Gentoo-deepinDE/ubuntu-dde
 
-#### Installation
-sudo apt-get install deepin-lianliankan
-
-#### Build
-- mkdir build
-- cd build
-- cmake ..
-- make
-- make install
-## License
-
-deepin-lianliankan is licensed under [GPL-3.0-or-later](LICENSE).
+The patches maintained in `dde-overlay` are already merged here, and the tree
+contains no `debian/` directory.  Debian packaging lives in
+`ubuntu-dde/packages/com.deepin.lianliankan/debian/`.  When the upstream project shipped
+its own README it is preserved as `README.upstream.md`.
